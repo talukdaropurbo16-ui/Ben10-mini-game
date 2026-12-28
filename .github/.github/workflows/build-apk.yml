@@ -1,0 +1,43 @@
+name: Build Ben 10 APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Ben10MiniAndroid_Project.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract Game
+        run: unzip -q Ben10MiniAndroid_Project.zip
+
+      - name: Build APK
+        run: |
+          cd Ben10MiniAndroid
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ben10-Mini-APK
+          path: Ben10MiniAndroid/app/build/outputs/apk/debug/app-debug.apk
